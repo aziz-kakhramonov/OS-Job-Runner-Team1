@@ -1,0 +1,68 @@
+Independent local verification, Debian GNU/Linux 13 (not Ubuntu). Development ID prefix T0.
+Final behavioral test after partial-TCP-line fix:
+PASS row 1
+PASS row 2
+PASS row 3
+PASS row 4
+PASS row 5
+PASS row 6
+PASS row 7
+PASS row 8
+PASS row 9
+PASS row 10
+FD counts: server 6 -> 6; worker 4 -> 4
+PASS row 11
+PASS row 12
+PASS row 13
+13/13 passed
+
+Priority trace (higher priority overtakes older job):
+server: dispatch T0-1 priority=0 effective=0
+server: finished T0-1 DONE 0
+server: dispatch T0-3 priority=9 effective=9
+server: finished T0-3 DONE 0
+server: dispatch T0-2 priority=0 effective=0
+server: finished T0-2 DONE 0
+
+Aging trace (older priority 0 reaches effective 1 and wins FIFO tie):
+server: dispatch T0-1 priority=0 effective=0
+server: finished T0-1 DONE 0
+server: dispatch T0-2 priority=0 effective=1
+server: finished T0-2 DONE 0
+server: dispatch T0-3 priority=1 effective=1
+server: finished T0-3 DONE 0
+
+Extra tests: K=2, queued and running cancellation, binary output 65536 bytes from 100000 bytes (all zero).
+Observed regression before correction:
+FAIL: worker still running 2 seconds after SIGTERM with partial TCP line
+After nonblocking incremental receiver:
+hello: WORKER 1
+PASS: worker exited after SIGTERM in 0.002 s
+worker: connected to 127.0.0.1:38587, K=1
+worker: shutting down
+journal.h compared byte-for-byte with uploaded file: identical.
+Final ownership and instructor script are not verified.
+
+
+Team 1 verification, 15 December 2026 (student terminal transcript)
+Ubuntu host: all three programs built with TEAM_NUMBER=1, no compiler warnings.
+PASS rows 1–13; 13/13 passed.
+FD counts: server 6 -> 6; worker 4 -> 4
+Server VM Ubuntu 24.04 LTS: fresh build with GCC 13.3.
+Server: os-server, 192.168.122.216; worker: os-worker, 192.168.122.98.
+Worker connected to 192.168.122.216:5000, K=1.
+T1-1 DONE 0; output: Hello from Team 1 / os-worker / aziz / Tue Dec 15 15:22:51 UTC 2026
+T1-2 KILLED TIMEOUT
+T1-3 RUNNING, then CANCELLED
+T1-4 DONE 0; output: Recovery-B / os-worker
+T1-5 DONE 0; output: Recovery-C / os-worker
+T1-6 DONE 0; output: Recovery successful
+Journal excerpt (numeric states: 0 queued, 1 running, 2 done):
+STATE T1-4 1 0
+SUBMIT T1-5 10 0 6563686f205265636f766572792d433b20686f73746e616d65
+STATE T1-4 0 0
+STATE T1-4 1 0
+STATE T1-4 2 0
+STATE T1-5 1 0
+STATE T1-5 2 0
+Immediate post-restart statuses and re-fetch of T1-1 output were not supplied.
