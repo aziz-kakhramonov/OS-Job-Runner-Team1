@@ -21,7 +21,3 @@
 - The journal ensures accepted IDs are recoverable, not exactly-once execution. `printf x >> payments.txt` could append twice after a crash; do not run side-effectful jobs without idempotency.
 - Scheduling uses highest effective priority, oldest submission on ties. Aging raises an old job's priority to 9, preventing starvation when workers continue to finish jobs.
 - The worker drains excess output but retains the first 64 KiB, avoiding a full pipe deadlock. It polls incomplete commands without blocking its timers.
-
-## Before uploading
-
-Registered team is Team 1; confirm official ownership and submission permission. Use real git history, run the tests on Ubuntu, run on two machines, book fair slot on eClass (by 18 December). Update report/README if configuration or owners change. Commit sources and report, push to a repository you control, and create a ZIP of that commit with `git archive --format=zip -o submission.zip HEAD` (run outside the repo or ignore the generated ZIP). Upload repo URL, ZIP and report PDF. Attend with camera on.
