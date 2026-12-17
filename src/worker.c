@@ -216,9 +216,17 @@ int main(int argc,char **argv) {
             drain(j);
             if(!j->reaped) {
                 pid_t p=waitpid(j->pid,&j->status,WNOHANG);
-                if(p==j->pid)j->reaped=1;
+                if(p==j->pid) {
+                    j->reaped=1;
+                    kill(-j->pid,SIGKILL); /* leftover members of the job's group */
+                    drain(j);              /* output already written stays */
+                    if(j->fd>=0) {
+                        close(j->fd);      /* do not wait for EOF held by escapees */
+                        j->fd=-1;
+                    }
+                }
             }
-            if((!j->reaped||j->fd>=0)&&now_seconds()>=j->deadline)terminate_job(j,KILLED_TIMEOUT);
+            if(!j->reaped&&now_seconds()>=j->deadline)terminate_job(j,KILLED_TIMEOUT);
             if(j->reaped&&j->fd<0) {
                 if(finish(fd,j,connected)) {
                     connected=0;
